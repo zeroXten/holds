@@ -257,5 +257,23 @@ for (const [a, b] of [['plank', 'forearm'], ['forearm', 'plank']]) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} missing parts: "${ta}" / "${tb}"`);
 }
 
+// Deep Squat: flat feet turned out look a little heel-up from the side (the near toes are
+// lower in the picture), which is fine; heels well off the floor still aren't.
+{
+  const hold = HOLDS.find(h => h.id === 'squat');
+  for (let level = 1; level <= 4; level++) {
+    const heels = k => {
+      const lm = syntheticLandmarks(hold.figure(level), { width: W, height: H, noise: 0 });
+      const shin = Math.hypot((lm[25].x - lm[27].x) * W, (lm[25].y - lm[27].y) * H) / H;
+      for (const [heel, toe] of [[29, 31], [30, 32]]) lm[toe] = { ...lm[toe], y: lm[heel].y + k * shin };
+      return scorePose(hold, level, makeBody(lm, W, H, viewing(hold, level))).results.find(x => x.id === 'heels');
+    };
+    const out = heels(0.22), up = heels(0.45);
+    const ok = out.s === 1 && !out.cue && up.s < 0.1 && !!up.cue;
+    if (!ok) failures++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} squat L${level} heels: turned out ${out.s.toFixed(2)}, lifted ${up.s.toFixed(2)}`);
+  }
+}
+
 console.log(failures ? `${failures} failure(s)` : 'all passed');
 process.exit(failures ? 1 : 0);

@@ -795,8 +795,10 @@ export const HOLDS = [
         value: b => Math.max(kneeDrop(b.legs.L), kneeDrop(b.legs.R)), max: by(level, [0.15, -0.1, -0.1, -0.1]), soft: 0.25,
       },
       {
+        // Feet turned out put the near toes closer to the camera, so lower in the picture
+        // than the heel even with the foot flat: about 0.2 at 45°. Only clear lifts count.
         id: 'heels', label: 'Heels down', cue: 'Keep your heels down', joints: [29, 30, 31, 32],
-        value: b => Math.max(b.P[31].y - b.P[29].y, b.P[32].y - b.P[30].y) / ((b.legs.L.lowerLen + b.legs.R.lowerLen) / 2), max: 0.12, soft: 0.15,
+        value: b => Math.max(b.P[31].y - b.P[29].y, b.P[32].y - b.P[30].y) / ((b.legs.L.lowerLen + b.legs.R.lowerLen) / 2), max: 0.25, soft: 0.2,
       },
       upright(by(level, [55, 45, 45, 45]), 'Lift your chest', 20),
       ...(level >= 3 ? [
