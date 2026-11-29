@@ -1754,7 +1754,7 @@ function betCard(bp) {
 
 // ---------- Shop ----------
 
-let shopTab = 'temple';
+let shopTab = 'themes';
 
 function openShop(tab = shopTab) {
   shopTab = tab;
@@ -2038,7 +2038,7 @@ window.addEventListener('resize', () => drawScenes(true));
 // ---------- Wiring ----------
 
 $('#temple-banner').onclick = openTempleView;
-$('#wallet-chip').onclick = () => openShop('temple');
+$('#wallet-chip').onclick = () => openShop('themes');
 $('#streak-strip').onclick = () => openShop('streak');
 
 $('#shuffle').onclick = () => { hero = P.pickHold(state, hero.id); renderHero(); };
