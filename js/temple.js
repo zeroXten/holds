@@ -4,7 +4,7 @@
 
 import { Pix, rgb, mix, bayer } from './pixel.js';
 import { drawPoseSprite } from './avatar.js';
-import { inBloom, shownTheme } from './economy.js';
+import { inBloom, sceneTheme } from './economy.js';
 
 // ---- Palettes ----
 
@@ -69,6 +69,27 @@ const THEMES = {
     over: { earth: '#e6ecf2', earthLight: '#f6f9fc', earthDark: '#b8c2d0', foliage: '#3a5a46', foliageDark: '#24402e' },
   },
 };
+
+// The seasonal themes after sunset: the season's own colours, under its own night sky.
+// `cap`: the colour snow on the mountains catches, instead of full daylight white.
+Object.assign(THEMES, {
+  'spring-night': {
+    sky: ['#0c0e2c', '#1e1c48', '#3c2e62', '#6a4878'], moon: { x: 0.28, y: 24, r: 6, c: '#f8eadc' },
+    far: '#4a4a78', mid: '#2e4450', near: '#1e3238', tint: ['#1a1a44', 0.48], cap: '#b8b0d8', stars: true, lightsOn: true, over: THEMES.spring.over,
+  },
+  'summer-night': {
+    sky: ['#060c2e', '#0e1e50', '#1c3a74', '#3a6488'], moon: { x: 0.24, y: 24, r: 6, c: '#fff6d0' },
+    far: '#34507c', mid: '#1c4450', near: '#14323a', tint: ['#101c44', 0.48], cap: '#a0b8d8', stars: true, lightsOn: true, over: THEMES.summer.over,
+  },
+  'autumn-night': {
+    sky: ['#0a0818', '#1e1230', '#40203a', '#6e3630'], moon: { x: -0.3, y: 26, r: 7, c: '#f4d8a0' },
+    far: '#54384c', mid: '#46262c', near: '#2c1a22', tint: ['#1c1030', 0.48], cap: '#b8a0a0', stars: true, lightsOn: true, over: THEMES.autumn.over,
+  },
+  'snow-night': {
+    sky: ['#0c1428', '#18243e', '#2a3a58', '#465a78'], moon: { x: -0.2, y: 24, r: 6, c: '#eef2f8' },
+    far: '#5a6a88', mid: '#3e4c6a', near: '#2a3650', tint: ['#1c2a4c', 0.48], cap: '#8a9ac0', stars: true, lightsOn: true, snowing: true, over: THEMES.snow.over,
+  },
+});
 
 function palette(name) {
   const th = THEMES[name] ?? THEMES.dawn;
@@ -172,7 +193,7 @@ function mountains(p, c, th, W, G, layer, seed) {
     mid: { base: G - 13, amp: 12, freq: 1 / 22, col: th.mid },
     near: { base: G - 3, amp: 6, freq: 1 / 14, col: th.near },
   }[layer];
-  const col = rgb(cfg.col), light = rgb(mix(cfg.col, '#ffffff', 0.18)), snowCap = rgb(mix(cfg.col, '#ffffff', th.snowing ? 0.8 : 0.55));
+  const col = rgb(cfg.col), light = rgb(mix(cfg.col, '#ffffff', 0.18)), snowCap = rgb(mix(cfg.col, th.cap ?? '#ffffff', th.snowing ? 0.8 : 0.55));
   const ridge = [];
   const shape = layer === 'far' ? ridged : fbm;
   for (let x = 0; x < W; x++) ridge.push(Math.round(cfg.base - cfg.amp * shape((x - cx) * cfg.freq, seed)));
@@ -806,7 +827,8 @@ export function renderTemple(p, { owned = [], tier = 0, theme = 'dawn', t = 0, m
   const W = p.w, H = p.h, G = H - groundRows, cx = Math.round(W / 2);
   const lit = !!th.lightsOn, snow = !!th.snowing;
 
-  sky(p, c, th, W, G, t);
+  // The harvest moon takes the night's moon's place.
+  sky(p, c, has('harvestmoon') ? { ...th, moon: null } : th, W, G, t);
   if (has('harvestmoon')) harvestMoon(p, W, G, cx);
   if (has('cranes')) cranes(p, c, W, t);
   if (has('bats')) bats(p, W, t);
@@ -864,7 +886,7 @@ export function renderTemple(p, { owned = [], tier = 0, theme = 'dawn', t = 0, m
 // Draws the scene into a <canvas> whose width/height are in art pixels.
 export function drawTemple(canvas, state, t, theme = state.temple.theme, monk = null, groundRows = 22) {
   const p = new Pix(canvas.width, canvas.height);
-  theme = shownTheme(theme);
+  theme = sceneTheme(theme);
   // What's on show: owned, not put away, and (for seasonal decorations) in season.
   const shown = state.temple.owned.filter(id => !(state.temple.hidden ?? []).includes(id) && inBloom(id));
   renderTemple(p, { owned: shown, tier: state.temple.tier ?? 0, theme, t, monk, frame: state.temple.frame, groundRows });

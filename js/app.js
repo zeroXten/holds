@@ -1843,7 +1843,7 @@ function shopThemes() {
   const seasonal = P.activeSeasons().map(season => {
     const themes = season.items.filter(i => i.theme);
     return themes.length ? `<h3>${season.icon} ${season.name} <small>this season only</small></h3>
-      <p class="shop-note">Yours to keep: it colours your temple each ${season.name.toLowerCase()}, and gives way to Clear Day the rest of the year.</p>
+      <p class="shop-note">Yours to keep: it colours your temple each ${season.name.toLowerCase()}, and gives way to Clear Day the rest of the year. Night falls at around sunset, until sunrise.</p>
       <div class="theme-grid">${themes.map(t => card(t, buyBtn('buy-seasonal', t.id, t.price))).join('')}</div>` : '';
   }).join('');
   return `<p class="shop-intro">Themes change the time of day or season in your temple, and the app's colours.</p>
@@ -2029,7 +2029,8 @@ function drawScenes(resize = false) {
 
 function animateScenes() {
   clearInterval(sceneTimer);
-  if (reduceMotion) return;
+  // Still pictures only need redrawing for sunrise and sunset.
+  if (reduceMotion) { sceneTimer = setInterval(() => drawScenes(), 60000); return; }
   sceneTimer = setInterval(() => { if (document.visibilityState === 'visible') drawScenes(); }, 100);
 }
 window.addEventListener('resize', () => drawScenes(true));

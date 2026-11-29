@@ -39,6 +39,8 @@ const scenes = {
   'all-autumn': { owned: all, theme: 'autumn' },
   'all-night': { owned: all, theme: 'night' },
   'all-snow': { owned: all, theme: 'snow' },
+  ...Object.fromEntries(['spring', 'summer', 'autumn', 'snow'].flatMap(s => [s, `${s}-night`].map(theme => [`season-${theme}`, { owned: ['path', 'lanterns', 'lions', 'plum', 'bamboo'], tier: 4, theme }]))),
+  'season-autumn-night-harvestmoon': { owned: ['path', 'lanterns', 'harvestmoon', 'pumpkins', 'bats'], tier: 4, theme: 'autumn-night' },
   'some-dawn': { owned: ['path', 'bamboo', 'posts', 'lanterns'], tier: 3, theme: 'dawn' },
 };
 for (const [name, opts] of Object.entries(scenes)) {

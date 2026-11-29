@@ -368,6 +368,16 @@ check('price order', E.REST_DAY_PRICE < E.FREEZE_PRICE && E.FREEZE_PRICE < E.REP
   check('can\'t switch to it out of season', P.useTheme(s, 'dawn') && !P.useTheme(s, 'autumn', jan));
 }
 
+// Seasonal themes have a night version, from around sunset to sunrise.
+{
+  const at = (m, d, h, min = 0) => new Date(2026, m, d, h, min);
+  check('seasonal themes go dark at night', E.sceneTheme('autumn', at(10, 29, 12)) === 'autumn' && E.sceneTheme('autumn', at(10, 29, 17)) === 'autumn-night' && E.sceneTheme('autumn', at(10, 29, 6)) === 'autumn-night');
+  check('sunset follows the year', E.sceneTheme('summer', at(5, 21, 20)) === 'summer' && E.sceneTheme('summer', at(5, 21, 22)) === 'summer-night' && E.sceneTheme('snow', at(11, 21, 16, 30)) === 'snow-night');
+  check('early hours are still night', E.sceneTheme('spring', at(3, 10, 0, 30)) === 'spring-night' && E.sceneTheme('spring', at(3, 10, 7)) === 'spring');
+  check('times of day stay put', ['dawn', 'day', 'dusk', 'night'].every(id => E.sceneTheme(id, at(10, 29, 23)) === id && E.sceneTheme(id, at(10, 29, 12)) === id));
+  check('out of season stays Clear Day', E.sceneTheme('autumn', at(0, 10, 23)) === 'day');
+}
+
 // Anyone who bought Day, Dusk or Night gets their coins back.
 {
   store.clear();

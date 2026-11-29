@@ -175,6 +175,23 @@ export const inBloom = (id, date = new Date()) => { const s = seasonOfItem(id); 
 // The theme the temple shows: a seasonal theme out of season gives way to Clear Day.
 export const shownTheme = (id, date = new Date()) => (inBloom(id, date) ? id : 'day');
 
+// Rough sunrise and sunset by month (January first), in hours on a northern clock, summer
+// time included. Monthly rather than by season: autumn alone goes from 19:10 to 16:10.
+const SUN = [
+  [8, 16.4], [7.25, 17.25], [6.25, 18.2], [6.2, 19.9], [5.2, 20.75], [4.75, 21.3],
+  [5, 21.2], [5.8, 20.3], [6.7, 19.2], [7.5, 18], [7.3, 16.2], [8, 15.9],
+];
+export function isNight(date = new Date()) {
+  const [rise, set] = SUN[date.getMonth()], h = date.getHours() + date.getMinutes() / 60;
+  return h < rise || h >= set;
+}
+// The scene to draw: seasonal themes have a night version, shown from sunset to sunrise.
+// The times of day stay as they are, since picking one is picking the time.
+export function sceneTheme(id, date = new Date()) {
+  const shown = shownTheme(id, date);
+  return seasonOfItem(shown) && isNight(date) ? `${shown}-night` : shown;
+}
+
 // Frames around the temple picture (drawn in temple.js).
 export const FRAMES = [
   { id: 'none', name: 'No frame', price: 0, desc: 'The picture as it is.' },
