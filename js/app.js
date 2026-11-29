@@ -1223,6 +1223,7 @@ const longDate = key => key === P.dayKey() ? 'Today' : dateOf(key).toLocaleDateS
 const METRIC_TEXT = {
   earned: v => `${v.toLocaleString()} coins`,
   spent: v => `${v.toLocaleString()} coins`,
+  bank: v => v === null ? 'not recorded' : `${v.toLocaleString()} coins`,
   time: v => fmtLong(v),
   sessions: v => `${v} ${v === 1 ? 'hold' : 'holds'}`,
 };
@@ -1251,10 +1252,10 @@ function chartReadout(svg, read, text) {
   svg.addEventListener('click', pick);
 }
 
-// Coins earned or spent, time held or holds done, a bar a day for the last 30 days.
+// Coins earned, spent or in the bank, time held or holds done, a bar a day for the last 30 days.
 function renderDayChart() {
-  const metric = $('#day-metric').value, time = metric === 'time';
-  const series = P.dailySeries(state, metric, 30);
+  const metric = $('#day-metric').value, time = metric === 'time', bank = metric === 'bank';
+  const series = bank ? P.bankSeries(state, 30) : P.dailySeries(state, metric, 30);
   const total = series.reduce((t, d) => t + d.value, 0), active = series.filter(d => d.value).length;
   const top = niceTop(Math.max(...series.map(d => d.value)), time);
   const W = 320, H = 150, L = 40, B = 18, T = 6, slot = (W - L) / series.length, y = v => T + (H - B - T) * (1 - v / top);
@@ -1268,11 +1269,15 @@ function renderDayChart() {
     svg += `<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${slot}" height="${H - T}"/>`;
   });
   svg += `<text x="${L}" y="${H}">${shortDate(series[0].day)}</text><text x="${W}" y="${H}" text-anchor="end">Today</text>`;
-  const since = metric === 'spent' && state.ledgerSince > series[0].day
-    ? `<p class="chart-note">Spending is counted from ${shortDate(state.ledgerSince)}, when this chart arrived.</p>` : '';
+  const since = (metric === 'spent' || bank) && state.ledgerSince > series[0].day
+    ? `<p class="chart-note">${bank ? 'Your balance is known' : 'Spending is counted'} from ${shortDate(state.ledgerSince)}. Spending wasn’t recorded before then.</p>` : '';
+  const best = state.bankBest;
+  const sum = bank
+    ? `<span><b>${METRIC_TEXT.bank(state.coins)}</b> now</span>${best ? `<span>${state.coins >= best.coins ? 'your highest recorded' : `highest recorded ${METRIC_TEXT.bank(best.coins)}, ${longDate(best.day)}`}</span>` : ''}`
+    : `<span><b>${METRIC_TEXT[metric](total)}</b> in all</span>
+      ${active ? `<span>${METRIC_TEXT[metric](Math.round(total / active))} a day on ${active} ${active === 1 ? 'day' : 'days'}</span>` : ''}`;
   const card = $('#day-chart');
-  card.innerHTML = `<div class="chart-sum"><span><b>${METRIC_TEXT[metric](total)}</b> in all</span>
-      ${active ? `<span>${METRIC_TEXT[metric](Math.round(total / active))} a day on ${active} ${active === 1 ? 'day' : 'days'}</span>` : ''}</div>
+  card.innerHTML = `<div class="chart-sum">${sum}</div>
     <div class="chart-read"></div>
     <svg class="chart" viewBox="0 0 ${W} ${H + 2}" role="img" aria-label="${$('#day-metric').selectedOptions[0].text}, last 30 days">${svg}</svg>${since}`;
   const read = card.querySelector('.chart-read');

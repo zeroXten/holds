@@ -97,6 +97,7 @@ const blank = () => ({
   // Coins by day beyond the sessions' own (those are in days): spent, and earned from
   // milestones, bets and plans. Kept apart from days, since a day there means you trained.
   ledger: {}, ledgerSince: dayKey(),
+  bankBest: null,  // the most coins ever held at once: { coins, day }
 });
 
 // Version 1 had points (about 80 per coin) and every hold open. Convert the
@@ -158,6 +159,7 @@ export function load() {
         avatar: { ...fresh.avatar, ...data.avatar },
         teachings: { ...fresh.teachings, ...data.teachings },
       };
+      state.bankBest ??= bankSeries(state, 400).reduce((a, d) => (d.value !== null && d.value > (a?.coins ?? 0) ? { coins: d.value, day: d.day } : a), null);
       if (refunded) save(state);  // so the refund can't happen twice
       return state;
     }
@@ -168,6 +170,7 @@ export function load() {
 export const isBackup = data => (data?.version === 1 && typeof data.xp === 'number') || (data?.version === 2 && typeof data.coins === 'number');
 
 export function save(state) {
+  if (state.coins > (state.bankBest?.coins ?? 0)) state.bankBest = { coins: state.coins, day: dayKey() };
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; }
 }
 
@@ -1196,6 +1199,19 @@ export function dailySeries(state, metric, days = 30, today = dayKey()) {
     const day = addDays(today, i - days + 1);
     return { day, value: f(state.days[day], state.ledger?.[day]) };
   });
+}
+
+// Coins in the bank at the end of each day, worked back from today's balance. Null before
+// the ledger began, as spending wasn't recorded.
+export function bankSeries(state, days = 30, today = dayKey()) {
+  const out = [];
+  let bank = state.coins;
+  for (let i = 0; i < days; i++) {
+    const day = addDays(today, -i), l = state.ledger?.[day];
+    out.unshift({ day, value: day >= state.ledgerSince ? bank : null });
+    bank += (l?.spent ?? 0) - METRICS.earned(state.days[day], l);
+  }
+  return out;
 }
 
 // A hold's longest session each day at each level it was done, oldest first, with that

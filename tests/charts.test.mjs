@@ -51,5 +51,27 @@ check('each level kept apart', s[1].level === 1 && s[1].held === 80 && s[2].leve
 check('oldest first', s.at(-1).day === today && s.at(-1).held === 75);
 check('practised holds, latest first', P.practisedHolds(state).join() === 'plank,tree');
 
+// The bank: worked back from today's balance, unknown before the ledger began.
+{
+  const s = P.load(), day = n => P.addDays(today, -n);
+  Object.assign(s, { coins: 500, ledgerSince: day(3), bankBest: null });
+  s.days = { [day(0)]: { coins: 50, time: 1, sessions: 1 }, [day(1)]: { coins: 80, time: 1, sessions: 1 } };
+  s.ledger = { [day(0)]: { earned: 10 }, [day(1)]: { spent: 300 }, [day(2)]: { spent: -20 } };
+  const b = P.bankSeries(s, 5, today).map(d => d.value);
+  check('bank worked back', b.join() === ',640,660,440,500', b.join());
+  P.save(s);
+  check('record kept by save', s.bankBest.coins === 500 && s.bankBest.day === today);
+  s.bankBest = null;
+  store.set('holds.v1', JSON.stringify(s));
+  const l = P.load();
+  check('record found from earlier days', l.bankBest.coins === 660 && l.bankBest.day === day(2), JSON.stringify(l.bankBest));
+  P.buyFreeze(l);
+  check('spending keeps the record', l.bankBest.coins === 660);
+  l.coins = 700; P.save(l);
+  check('a new record', l.bankBest.coins === 700 && P.load().bankBest.coins === 700);
+  P.recordSession(l, { holdId: 'horse', level: 1, held: 30, target: 30, coins: 12, camera: false, avgForm: 0, bonus: 0 });
+  check('sessions set it too, in step with the series', l.bankBest.coins === l.coins && P.bankSeries(l, 1)[0].value === l.coins);
+}
+
 console.log(failures ? `${failures} failed` : 'all passed');
 if (failures) process.exit(1);
