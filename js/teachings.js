@@ -138,6 +138,12 @@ const TECHNIQUE = [
   ['bridge', 'arms', 'In the full bridge, press up through straight arms and let the shoulders open over the hands.'],
   ['wings', 'upright', 'Stand tall with the stomach lightly braced. When arms tire, the back arches to help them; don’t let it.'],
   ['balance', 'lift', 'Lift the knee to hip height and point the toes down. Hold the knee there with the stomach, not the hands.'],
+  ['oxen', null, 'Pulling nine oxen tails is a still tug-of-war with yourself. The pull starts at the back heel pressing into the floor, runs up the legs and back, and ends in the squeezing fists.'],
+  ['oxen', 'straight', 'If the back arm bends, only the biceps pull. Keep it long and pull from between the shoulder blades, as if the tails were heavy ropes.'],
+  ['oxen', 'height', 'Look at the front fist. Where the eyes go, the fist stays, and the neck stays long.'],
+  ['prone', null, 'The Y works the lower trapezius, the muscle that draws the shoulder blades down your back. Think of sliding them towards your back pockets before the arms lift.'],
+  ['prone', 'lift', 'A small lift done right beats a high one done with the neck. Keep your forehead down and let the arms rise only as far as the shoulder blades can take them.'],
+  ['prone', 'chest', 'If the chest lifts, the lower back takes over. Keep the breastbone heavy on the floor; the arms do all the moving.'],
 ];
 
 // Wisdom and training: [kind, text, source (or ''), when (optional)].

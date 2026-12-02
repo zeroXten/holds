@@ -1315,6 +1315,72 @@ export const HOLDS = [
   },
 
   {
+    id: 'oxen', name: 'Pulling Nine Oxen Tails', native: 'Dào Zhuài Jiǔ Niú Wěi', view: 'side', sides: true, camera: true,
+    areas: { legs: 0.5, upper: 0.5 }, style: 'soft', sash: 'green',
+    hint: 'Stand side-on to the phone',
+    video: 'yi jin jing pulling nine oxen tails',
+    about: 'A posture of the Yi Jin Jing, the tendon-changing classic: in a bow stance, one fist reaches forward and up while the other pulls back and down behind you, as if dragging nine oxen backwards by their tails. Squeeze both fists hard and twist the chest a little towards the back arm: the pull runs from the back heel, through the back and shoulders, to the grip. It works the legs, the grip, the forearms and the muscles between the shoulder blades.',
+    masteryTarget: 600,
+    levels: [
+      { name: 'High stance', target: 60, desc: 'Long step forward into a short bow stance, back leg straight and both heels down. Front fist forward at about eye height, elbow a little bent, looking at it. Back arm straight behind you and down, fist clenched. Squeeze both fists. Then switch sides.' },
+      { name: 'Pulling the tails', target: 120, desc: 'Sink lower into the bow. Grip both fists as hard as you can and pull them apart, as if the back hand is dragging something heavy. Pull with your back and legs, not by bending the arms.' },
+      { name: 'Low pull', target: 240, desc: 'Lower again, front thigh nearly level. Turn the chest a little towards the back arm, shoulders down. Breathe slowly through the nose.' },
+      { name: 'Nine oxen', target: 360, desc: 'Front thigh level, held long on each side. Back heel pressed into the floor, both fists squeezing to the end.' },
+    ],
+    criteria: level => {
+      // Facing: the way the front foot is from the back one. The front fist is the one
+      // further that way, the back fist the other, whichever side leads.
+      const facing = s => Math.sign(s.main.c.x - s.other.c.x) || 1;
+      const ahead = (arm, s) => (arm.c.x - arm.a.x) * facing(s) / arm.len;
+      const arms = (b, s) => (ahead(b.arms.L, s) >= ahead(b.arms.R, s) ? [b.arms.L, b.arms.R] : [b.arms.R, b.arms.L]);
+      const ARMS = [11, 12, 13, 14, 15, 16];
+      return [
+        {
+          id: 'front', label: 'Front knee bend', cue: 'Bend your front knee more', weight: 2,
+          joints: s => s.main.idx, value: (b, s) => s.main.angle, max: by(level, [145, 130, 115, 105]), soft: 25,
+        },
+        {
+          id: 'back', label: 'Straight back leg', cue: 'Straighten your back leg',
+          joints: s => s.other.idx, value: (b, s) => s.other.angle, min: 160, soft: 25,
+        },
+        {
+          id: 'stride', label: 'Long stance', cue: 'Lengthen your stance', joints: [27, 28],
+          value: (b, s) => Math.abs(s.main.c.x - s.other.c.x) / s.other.len, min: 0.7, soft: 0.35,
+        },
+        upright(15),
+        {
+          id: 'reach', label: 'Front fist forward', cue: 'Reach your front fist forward', joints: ARMS,
+          value: (b, s) => ahead(arms(b, s)[0], s), min: 0.35, soft: 0.3,
+        },
+        {
+          id: 'height', label: 'Front fist at eye height', joints: ARMS,
+          cue: { low: 'Raise your front fist to eye height', high: 'Lower your front fist to eye height' },
+          value: (b, s) => (arms(b, s)[0].a.y - arms(b, s)[0].c.y) / b.torsoLen, min: -0.1, max: 0.8, soft: 0.3,
+        },
+        {
+          id: 'pull', label: 'Back arm pulling', cue: 'Pull your back fist further behind you', weight: 1.5, joints: ARMS,
+          value: (b, s) => -ahead(arms(b, s)[1], s), min: 0.4, soft: 0.3,
+        },
+        {
+          id: 'straight', label: 'Straight back arm', cue: 'Straighten the back arm and pull', joints: ARMS,
+          value: (b, s) => arms(b, s)[1].angle, min: 145, soft: 30,
+        },
+      ];
+    },
+    figure: level => {
+      const thigh = by(level, [40, 55, 70, 80]);
+      const h = 22 * Math.cos(thigh * Math.PI / 180) + 22;
+      const back = -Math.acos(h / 44) * 180 / Math.PI;
+      return {
+        view: 'side', torso: 180,
+        legs: { L: [thigh, 0], R: [back, back] },
+        // Front fist forward and up at about eye height; back arm straight, behind and down.
+        arms: { R: [100, 135], L: [-40, -40] },
+      };
+    },
+  },
+
+  {
     id: 'palms', name: 'Pressing Palms', native: 'Hé Zhǎng', view: 'front', sides: false, camera: true,
     areas: { upper: 1 }, style: 'hard', coins: 0.9, sash: 'green',
     video: 'isometric palm press chest exercise',
@@ -1346,6 +1412,65 @@ export const HOLDS = [
       upright(8, 'Stand tall', 12),
     ],
     figure: () => ({ view: 'front', torso: 180, legs: { L: [2, 0], R: [-2, 0] }, arms: { L: [35, -90], R: [-35, 90] } }),
+  },
+
+  {
+    id: 'prone', name: 'Prone Y', native: '', view: 'side', sides: false, camera: true,
+    areas: { upper: 0.8, core: 0.2 }, style: 'hard', coins: 0.9, sash: 'yellow',
+    hint: 'Phone low to the ground, side-on to you',
+    video: 'prone y raise lower trap',
+    about: 'Lying face down with your arms lifted in a Y. It strengthens the lower trapezius, the muscle that draws the shoulder blades back and down. When it’s weak, a tight chest wins the tug-of-war and the shoulders round forward, which makes reaching overhead harder. Few other holds reach it. To check, stand with your back and hips flat against a wall and raise your arms overhead: if your lower back has to lift off the wall before your arms get there, this hold is for you.',
+    masteryTarget: 240,
+    levels: [
+      { name: 'Elbow lift', target: 30, desc: 'Lie face down, forehead on the floor. Clasp your hands behind your head and lift your elbows as high as they go, squeezing the shoulder blades together and down. Head and chest stay down.' },
+      { name: 'Y hold', target: 45, desc: 'Face down, arms reaching past your head in a Y, thumbs pointing up. Lift both arms off the floor and hold, shoulder blades drawn down towards your back pockets. Head and chest stay down; don’t shrug.' },
+      { name: 'Long Y', target: 90, desc: 'The Y held longer, arms long and straight, thumbs up. Lift from the shoulder blades, not the neck.' },
+      { name: 'Weighted Y', target: 120, desc: 'Hold something light in each hand (a small water bottle or a tin) and lift into the Y. Arms straight, chest down.' },
+    ],
+    criteria: level => {
+      const hands = b => mid(b.arms.L.c, b.arms.R.c);
+      return [
+        {
+          id: 'down', label: 'Lying face down', cue: 'Lie face down on the floor', weight: 1.5, joints: [11, 12, 23, 24],
+          value: b => tilt(b.sh, b.hip), max: 25, soft: 20,
+        },
+        {
+          id: 'chest', label: 'Chest down', cue: 'Keep your chest on the floor; lift only your arms', joints: [11, 12, 23, 24],
+          value: b => (b.hip.y - b.sh.y) / b.torsoLen, max: 0.2, soft: 0.15,
+        },
+        ...(level === 1 ? [
+          {
+            id: 'hands', label: 'Hands behind head', cue: 'Clasp your hands behind your head', joints: [0, 15, 16],
+            value: b => dist(hands(b), b.nose) / b.torsoLen, max: 0.5, soft: 0.3,
+          },
+          {
+            id: 'elbows', label: 'Elbows lifted', cue: 'Lift your elbows higher', weight: 2, joints: [11, 12, 13, 14],
+            value: b => (b.sh.y - mid(b.arms.L.b, b.arms.R.b).y) / b.torsoLen, min: 0.25, soft: 0.2,
+          },
+        ] : [
+          {
+            id: 'reach', label: 'Arms past your head', cue: 'Reach your arms forward past your head', joints: [13, 14, 15, 16],
+            value: b => (dist(b.hip, hands(b)) - dist(b.hip, b.sh)) / b.torsoLen, min: 0.55, soft: 0.4,
+          },
+          {
+            id: 'lift', label: 'Arms lifted', cue: 'Lift your arms off the floor', weight: 2, joints: [11, 12, 13, 14, 15, 16],
+            value: b => (b.sh.y - hands(b).y) / b.torsoLen, min: 0.12, soft: 0.15,
+          },
+          {
+            id: 'straight', label: 'Straight arms', cue: 'Straighten your arms', joints: [13, 14],
+            value: b => Math.min(b.arms.L.angle, b.arms.R.angle), min: 150, soft: 30,
+          },
+        ]),
+      ];
+    },
+    figure: level => {
+      // Face down, head to the left, flat on the floor.
+      const arms = level === 1 ? [-175, -40] : [-110, -110];
+      return {
+        view: 'side', compact: true, torso: -90, ground: 'pelvis', groundGap: 5,
+        legs: { L: [90, 90], R: [90, 90] }, arms: { L: arms, R: arms },
+      };
+    },
   },
 
   startAt(2, {
@@ -2091,9 +2216,9 @@ export function prefersLandscape(hold, level = 1) {
 // Holds that work two areas sit where most of the effort goes.
 export const HOLD_GROUPS = [
   { key: 'stances', name: 'Stances', ids: ['horse', 'bow', 'cat', 'rest', 'drop', 'crane', 'kick', 'swallow', 'squat', 'nordic', 'toes', 'heel', 'airplane', 'ninety'] },
-  { key: 'upper', name: 'Arms & upper body', ids: ['tray', 'palms', 'wings', 'jar', 'claws', 'drawbow', 'dand', 'fingertips'] },
+  { key: 'upper', name: 'Arms & upper body', ids: ['tray', 'palms', 'wings', 'prone', 'jar', 'claws', 'drawbow', 'dand', 'fingertips'] },
   { key: 'core', name: 'Core & back', ids: ['plank', 'forearm', 'sideplank', 'birddog', 'bear', 'hollow', 'bridge', 'yanfei', 'backbend'] },
-  { key: 'qigong', name: 'Qigong', ids: ['post', 'weituo', 'stars', 'sky', 'feet'] },
+  { key: 'qigong', name: 'Qigong', ids: ['post', 'weituo', 'stars', 'oxen', 'sky', 'feet'] },
   { key: 'still', name: 'Balance & stillness', ids: ['balance', 'kneel', 'wuji', 'zuochan'] },
 ];
 

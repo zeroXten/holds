@@ -25,7 +25,7 @@ for (const hold of HOLDS.filter(h => h.camera)) {
   // Heel Stand leans back on a wall, then stands free; Iron Bridge now starts at the
   // straight-armed reverse plank; Back Bend turns from face down to face up; Kneeling Sit
   // tucks the toes under; Empty Stance starts with both feet side by side.)
-  if (['post', 'plank', 'bear', 'squat', 'sideplank', 'hollow', 'weituo', 'stars', 'sky', 'toes', 'heel', 'bridge', 'backbend', 'kneel', 'cat'].includes(hold.id)) continue;
+  if (['prone', 'post', 'plank', 'bear', 'squat', 'sideplank', 'hollow', 'weituo', 'stars', 'sky', 'toes', 'heel', 'bridge', 'backbend', 'kneel', 'cat'].includes(hold.id)) continue;
   const r = score(hold, 1, hold.figure(4));
   if (r.score < 90) { failures++; console.log(`FAIL ${hold.id}: L4 figure scores ${r.score} at L1`); }
 }
@@ -33,7 +33,7 @@ for (const hold of HOLDS.filter(h => h.camera)) {
 // (Horse Stance is left out: its depth limits allow for the camera reading real stances
 // high, so the stick figures, drawn at the exact described depths, overlap the next level.
 // Its limits still fall level by level; see below.)
-for (const id of ['bow', 'cat', 'crane', 'drop', 'swallow', 'kick', 'sideplank', 'hollow', 'squat', 'feet', 'nordic', 'backbend']) {
+for (const id of ['bow', 'oxen', 'cat', 'crane', 'drop', 'swallow', 'kick', 'sideplank', 'hollow', 'squat', 'feet', 'nordic', 'backbend']) {
   const hold = HOLDS.find(h => h.id === id);
   // (A hold that starts partway up its ladder holds the top position longer at level 4, as
   // does Deep Squat: its last level is the prayer squat, held much longer.)
